@@ -269,3 +269,37 @@ zsh: failed to load module `zsh/watch': dlopen(...): code signature invalid
 ```
 
 Es un aviso del entorno del jailbreak, no afecta a los comandos. Puedes ignorarlo o usar `sh -c '...'`.
+
+---
+
+## 3.13 SwiftUI crashea en `dyld` en iOS 15: `SwiftUICore.framework`
+
+Síntoma: la app compila e instala sin errores, pero al abrirla se cierra al instante. En
+`idevicesyslog` aparece un fallo de `dyld`:
+
+```
+[application<...>:<pid>] Now flagged as pending exit for reason: launch failed
+RBSProcessExitStatus| domain:dyld(6) code:1
+```
+
+Y en `/var/mobile/Library/Logs/CrashReporter/<App>-*.ips` o en el log:
+
+```
+Library not loaded: '/System/Library/Frameworks/SwiftUICore.framework/SwiftUICore'
+```
+
+**Causa:** con el SDK de iOS 27 y el `ld64.lld` de Swift 6.4, una app SwiftUI enlaza
+`SwiftUICore.framework`, que no existe en iOS 15 (se separó de `SwiftUI` en iOS 18). Las
+redirecciones `$ld$previous$` de Apple para versiones anteriores no se aplican y queda una
+dependencia dura.
+
+Comprobación sin llevar la app al iPhone:
+
+```bash
+llvm-objdump --macho --dylibs-used MiApp.app/MiApp | grep -i swiftui
+# .../SwiftUICore.framework/SwiftUICore  <-- problema en iOS 15
+```
+
+**Arreglo:** usar **UIKit** en lugar de SwiftUI para apps destinadas a iOS 15 con este
+toolchain. `Foundation`, `UIKit`, `CoreImage`, `AVFoundation` y `Network` enlazan sin problema.
+
