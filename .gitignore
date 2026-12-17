@@ -1,0 +1,21 @@
+# macOS
+.DS_Store
+
+# Swift / SwiftPM
+.build/
+.swiftpm/
+Package.resolved
+
+# xtool
+.xtool-tmp/
+*.app
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Credenciales / artefactos locales
+*.p12
+*.mobileprovision
+*.xip
