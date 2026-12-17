@@ -63,4 +63,4 @@ fi
 
 echo
 echo "== Espacio en disco =="
-df -h / /opt 2>/dev/null | awk 'NR==1 || /\//{printf "  %-20s %s usados, %s libres\n", $6, $3, $4}'
+df -h / /opt 2>/dev/null | awk '!seen[$1]++' | sed 's/^/  /'
